@@ -256,6 +256,7 @@ screen quick_menu():
             textbutton _("S.Speichern") action QuickSave()
             textbutton _("S.Laden") action QuickLoad()
             textbutton _("Optionen") action ShowMenu('preferences')
+            textbutton _("Inventar") action ShowMenu("inventory")
 
 
 ## Dieser Code stellt sicher, dass der quick_menu-Bildschirm im Spiel angezeigt
