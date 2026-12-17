@@ -1,4 +1,4 @@
-screen hexeraum:
+screen witchroom:
     imagebutton:
         xpos 250
         ypos 620
@@ -11,21 +11,42 @@ screen hexeraum:
         ypos 400
         idle "portion_idle"
         hover "portion_hover"
-        action Return ("portion")
+        action Return("portion")
 
     imagebutton:
         xpos 100
         ypos 100
         idle "notes_idle"
         hover "notes_hover"
-        action Return ("notes")
+        action Return("notes")
     
     imagebutton:
         xpos 780
         ypos 700
         idle "witchdoor_idle"
         hover "witchdoor_hover"
-        action Return ("witchdoor")
+        action Return("witchdoor")
+
+screen tea_time_meal:
+    imagebutton:
+        xpos 100
+        ypos 100
+        idle "tea_idle"
+        hover "tea_hover"
+        action Return("tea")
+
+    imagebutton:
+        xpos 200
+        ypos 200
+        idle "cake_idle"
+        hover "cake_hover"
+        action Return("cake")
+    
+    textbutton "Tee Zeit beginnen.":
+        xalign 0.5
+        yalign 0.0
+        action Return("start_tea_time")
+
 
 label prolouge_intro:
     $ renpy.movie_cutscene("video/intro.mp4")
@@ -36,7 +57,7 @@ label prolouge_room_dialog:
     u "Solange ich nichts kaputt mache, würde dier Besitzer Verständnis zeigen ... hoffe ich."
 
 label prolouge_room_things:
-    call screen hexeraum
+    call screen witchroom
     if _return == "spellbook":
         v "{glitch=600.0}Hallöchen!{/glitch}"
         jump prolouge_room_things
@@ -67,7 +88,75 @@ label slaughter_room:
     u "Hey jemand da?! Man sieht kaum was ... warte war nicht in der Nähe eine Öllampe?"
     u "So man sieht jetzt viel besser-"
     u "{sc=30}AAAAAHHHH!{/sc}"
-    jump test_save_management
+
+label meet_katrin:
+    k "Endlich bist du wach? Ich habe eine Menge Frage an dich."
+    k "Beruhige dich. Ich kann nicht wieder leisten, dass du wieder umkippst ... Dafür fehlt mir den Geduld."
+    u "Wer bist du überhaupt?"
+    k "Die gleiche Frage könnte dir stellen, da du mein Haus eingebrochen hast."
+    u "Hey! Deine Tür war auf und hab dringend nach Schutz gesucht!"
+    k "Du bist ja einer ... Ich bin 100 Prozent sicher, dass ich es abgesperrt habe und außerdem tretet man nicht einfach wildfremden Haus, als würde es dir gehören."
+    u "Ja ja, Sorry. Wirklich Sorry von meine Seite, ich war etwas verzweifelt und hatte Angst in Regen zu erfrieren oder auch vielleicht von wilden Tieren angegriffen zu werden."
+    k "Na gut. Entschuldigung angenommen. Ich kann dich schlecht weiterhin \"du\" nennen. Was ist dein Name?"
+    u "Mein Name? Ich heiße Anian. Wie lautet dein Name?"
+    k "Mhm ... Ein interessanter Name. Ich bin Katrin, die Hexe der Völlerei und du befindest sozusagen in mein Territorium. Solange du kein Schwachsinn hier anstellst, bist du sicher. Falls du noch Fragen hast, kannst du sie mir einfach stellen."
+
+default katrin_question_count = 0
+label question_katrin:
+    menu:
+        mc "(Was möchte ich Katrin fragen?)"
+        
+        "Warum hast du die Tür nicht die Tür abgeschlossen?":
+            $ katrin_question_count += 1
+            k "Weil ich hier draußen niemanden erwartet habe ..."
+            mc "Und was hast du draußen getan?"
+            k "Ach, war nur was kurzes. Es ist nichts erwähnungswert."
+            mc "Aha, verstehe ... \n(Warum habe ich das Gefühl, dass sie was verheimlicht.)"
+            jump question_katrin
+        
+        "Ich habe keine Fragen mehr.":
+            if katrin_question_count == 0:
+                k "Gar keine Fragen? Du bist ja seltsam ruhig. Oder du vertraust mich nicht?"
+                mc "Kein Kommentar."
+                k "Hey! Sei nicht die beleidige Leberwurst. Du bist die Person in meine Haus unerlaubt betreten hast."
+                mc "Okay! Okay! Es tut mir wirklich leid!"
+                k "Es soll dir leid tun, Eindringling!"
+                jump tea_time
+            else: 
+                k "Ich hoffe, dass du mir endlich vertraust, dass ich dir nicht antue solange du brav verhälst."
+                mc "Uhh, etwas. Außerdem ist es nicht meine Absicht dummes anzustellen!"
+                k "Was nur etwas?! Egal ..."
+                jump tea_time
+label tea_time:
+    k "Oh, ich sehe gerade, dass es Tee Zeit ist. Warte, ich hole schnell Tee und Gebäck."
+    mc "Einen Moment! Ich habe nicht gesagt, dass ich was essen oder trinken will. Auch ich habe dein Haus eingebrochen!"
+    k "Naja, ich kann dich schlecht rauskicken. Zweitens du frierst, dafür ist der Tee richtig dafür."
+    mc "(Was für eine Logik ...)"
+    k "Wie du schaust, denkst du wirklich dummes über mich. Wenn du besser findest, kannst du jetzt verschwinden."
+    mc "Ich habe doch nichts gesagt! Ich nehme es erfreut an!"
+    k "Mhm, endlich verhälst du mal vernünftigt. Ich komme gleich wieder zurück"
+    mc "(Ich weiß nicht so recht ... hätte ich einfach abhauen sollen? Es ist sowieso zu spät dafür.)"
+    k "Hier Apfelkuchen und Earl Grey."
+    mc "Oh, das sieht köstlich aus!"
+    k "Lass es dir gut schmecken!"
+
+label tea_time_prep:
+    call screen tea_time_meal
+    
+    if _return == "tea":
+        mc "(Es hat eigenartigen Geruch. So ein Zitrus-Aroma? Ich wundere wie der Geschmack so ist.)"
+        jump tea_time_prep
+    elif _return == "cake":
+        mc "(Wow, es glänzt wortwörtlich. Ich wundere mich, wie sie schnelll es gebacken hat? Oder hat sie es schon davor vorbereitet?)"
+        jump tea_time_prep
+    elif _return == "start_tea_time":
+        mc "()"
+        mc "Boah! Habe ich mich erschreckt! Was war das vorhin?!"
+        k "Du bleibst hier und bewegst nicht von der Stelle weg! Ich bin kurz weg."
+        mc "Warte! Warte! Das geht doch etwas zu schnell! Was hast du bitte vor?!"
+        k "Nicht jetzt! Ich erkläre es dir später!"
+    
+
 
 
 
