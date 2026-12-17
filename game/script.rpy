@@ -13,6 +13,9 @@ define a = Character(_("Anian"), color="#ac5c2a")
 define u = Character(_("???"), color="#ac5c2a")
 define v = Character(_("Voracity"), color="#ac5c2a")
 
+# Variabeln
+default show_warning = True
+
 screen wakeup_1():
     textbutton "Wacht auf!":
         xalign 0.5
@@ -54,6 +57,13 @@ screen front_door():
         yalign 0.9
         action Return("door")
 
+label splashscreen:
+    if show_warning:
+        scene black with dissolve
+        show text "{size=70}{color=#f44336} Warnung:{/color} \nDieses Spiel enthält düstere Inhalte und Themen \nwie Suizid, Kannibalismus, Tod und weiteren.{/size}" with dissolve
+        $ renpy.pause(10)  # Die Warnung wird 5 Sekunden lang angezeigt
+        $ show_warning = False  # Die Warnung wird nur einmal angezeigt
+    return
 
 # Hier beginnt das Spiel.
 label start:

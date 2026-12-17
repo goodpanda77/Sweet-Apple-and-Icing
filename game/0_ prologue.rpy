@@ -1,3 +1,10 @@
+# Variablen
+default empty_tea = False
+default empty_cake = False
+default start_tea_time = False
+default stand_up = True
+
+#Screen
 screen witchroom:
     imagebutton:
         xpos 250
@@ -28,24 +35,33 @@ screen witchroom:
         action Return("witchdoor")
 
 screen tea_time_meal:
-    imagebutton:
-        xpos 100
-        ypos 100
-        idle "tea_idle"
-        hover "tea_hover"
-        action Return("tea")
+    if not empty_tea:
+        imagebutton:
+            xpos 100
+            ypos 100
+            idle "tea_idle"
+            hover "tea_hover"
+            action Return("tea")
 
-    imagebutton:
-        xpos 200
-        ypos 200
-        idle "cake_idle"
-        hover "cake_hover"
-        action Return("cake")
+    if not empty_cake:
+        imagebutton:
+            xpos 200
+            ypos 200
+            idle "cake_idle"
+            hover "cake_hover"
+            action Return("cake")
     
-    textbutton "Tee Zeit beginnen.":
-        xalign 0.5
-        yalign 0.0
-        action Return("start_tea_time")
+    if not start_tea_time:
+        textbutton "Tee Zeit beginnen.":
+            xalign 0.5
+            yalign 0.8
+            action Return("start_tea_time")
+
+    if not stand_up:
+        textbutton "Aufstehen":
+            xalign 0.5
+            yalign 0.8
+            action Return("stand_up")
 
 
 label prolouge_intro:
@@ -150,16 +166,36 @@ label tea_time_prep:
         mc "(Wow, es glänzt wortwörtlich. Ich wundere mich, wie sie schnelll es gebacken hat? Oder hat sie es schon davor vorbereitet?)"
         jump tea_time_prep
     elif _return == "start_tea_time":
+        $ start_tea_time = True
         mc "()"
         mc "Boah! Habe ich mich erschreckt! Was war das vorhin?!"
         k "Du bleibst hier und bewegst nicht von der Stelle weg! Ich bin kurz weg."
         mc "Warte! Warte! Das geht doch etwas zu schnell! Was hast du bitte vor?!"
         k "Nicht jetzt! Ich erkläre es dir später!"
+
+label tea_time_scared:
+    $ stand_up = False
+    call screen tea_time_meal
     
-
-
-
-
-
-    
-
+    if _return == "tea":
+        menu:
+            "Trinken":
+                $ empty_tea = True
+                #play sound "drink"
+                mc "... Schmeckt das intensiv. Nicht mein Lieblings Geschmack, aber ist auch nicht furchtbar."
+                jump tea_time_scared
+            "Nicht Trinken":
+                mc "Was wäre, wenn sie doch den Tee vergiftet hat? Ich lasse besser die Finger weg davon ..."
+                jump tea_time_scared
+    elif _return == "cake":
+        menu:
+            "Essen":
+                $ empty_cake = True
+                #play sound "eat"
+                mc "Mhm ... Überraschend schmeckt es. Ich habe eher gedacht, dass mehr nach süß schmeckt. Dann habe ich mich wohl geirrt."
+                jump tea_time_scared
+            "Nicht Essen":
+                mc "Ich kann vorstellen, dass jemand Rasierklingen in Kuchen reinsteckt ... oder ich bin paranoid geworden?"
+                jump tea_time_scared
+    elif _return == "stand_up":
+        mc "Ich mache mir langsam Sorgen. Es passiert so vielen Sachen auf einmal."
